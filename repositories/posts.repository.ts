@@ -62,6 +62,11 @@ export async function findAll(filters: PostFilters) {
   return result.rows.map(toPost);
 }
 
+export async function exists(id: number) {
+  const result = await pool.query<{ id: number }>("SELECT id FROM posts WHERE id = $1::bigint", [id]);
+  return result.rowCount === 1;
+}
+
 export async function findById(id: number) {
   const result = await pool.query<PostRow>(
     `${selectPost}
