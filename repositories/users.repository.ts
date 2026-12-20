@@ -1,6 +1,5 @@
-import { DatabaseError } from "pg";
 import { pool } from "../db/pool.ts";
-import { ConflictError } from "../types/errors.ts";
+import { handleConstraintError } from "./constraints.ts";
 import type { NewUser, User, UserChanges } from "../types/users.ts";
 
 type UserRow = {
@@ -31,16 +30,9 @@ export async function findById(id: number) {
 }
 
 async function save(sql: string, values: (string | number | undefined)[]) {
-  try {
-    const result = await pool.query<UserRow>(sql, values);
-    const row = result.rows[0];
-    return row && toUser(row);
-  } catch (error) {
-    if (error instanceof DatabaseError && error.code === "23505") {
-      throw new ConflictError("Этот email уже занят");
-    }
-    throw error;
-  }
+  const result = await pool.query<UserRow>(sql, values).catch(handleConstraintError);
+  const row = result.rows[0];
+  return row && toUser(row);
 }
 
 export function create(user: NewUser) {

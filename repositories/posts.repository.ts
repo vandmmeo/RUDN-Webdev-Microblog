@@ -1,4 +1,5 @@
 import { pool } from "../db/pool.ts";
+import { handleConstraintError } from "./constraints.ts";
 import type { NewPost, Post, PostChanges, PostFilters } from "../types/posts.ts";
 
 type PostRow = {
@@ -84,7 +85,7 @@ export async function create(post: NewPost) {
      SELECT $1, $2, id FROM users WHERE id = $3::bigint
      RETURNING id`,
     [post.title, post.body, post.authorId],
-  );
+  ).catch(handleConstraintError);
   return result.rows[0]?.id;
 }
 

@@ -1,4 +1,5 @@
 import { pool } from "../db/pool.ts";
+import { handleConstraintError } from "./constraints.ts";
 import type { Comment, NewComment } from "../types/comments.ts";
 
 type CommentRow = {
@@ -50,7 +51,7 @@ export async function create(postId: number, comment: NewComment) {
      SELECT $1, $2, id FROM users WHERE id = $3::bigint
      RETURNING id`,
     [postId, comment.body, comment.authorId],
-  );
+  ).catch(handleConstraintError);
   return result.rows[0]?.id;
 }
 
